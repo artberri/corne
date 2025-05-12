@@ -73,6 +73,22 @@ const uint32_t PROGMEM unicode_map[] = {
     [INVERTED_QUESTION_MARK] = 0x00BF, // ¿
 };
 
+enum custom_keycodes {
+    SS_ARRW = SAFE_RANGE,
+};
+
+bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    switch (keycode) {
+        case SS_ARRW:
+            if (record->event.pressed) {
+                SEND_STRING("=>");
+            }
+            return false;
+    }
+
+    return true;
+}
+
 #define SP_A UP(A_ACUTE_LOWER, A_ACUTE_UPPER)
 #define SP_E UP(E_ACUTE_LOWER, E_ACUTE_UPPER)
 #define SP_I UP(I_ACUTE_LOWER, I_ACUTE_UPPER)
@@ -131,7 +147,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
       XXXXXXX, KC_BSLS,  KC_DLR, KC_LBRC, KC_RBRC, KC_PERC,                      KC_ASTR,  KC_GRV,   KC_LT,   KC_GT, KC_QUES, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                          XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX, XXXXXXX, XXXXXXX
+                                          XXXXXXX, XXXXXXX, SS_ARRW,    XXXXXXX, XXXXXXX, XXXXXXX
                                       //`--------------------------'  `--------------------------'
   ),
 
