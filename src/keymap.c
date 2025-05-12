@@ -26,24 +26,83 @@ enum layer_names {
     _ARROWS,
     _SYMBOLS,
     _NUMBERS,
-    _SPECIAL,
+    _SPANISH,
 };
 
-#define S_F LSFT_T(KC_F) // Shift when held / F when tapped
+enum unicode_names {
+    A_ACUTE_LOWER,
+    A_ACUTE_UPPER,
+    E_ACUTE_LOWER,
+    E_ACUTE_UPPER,
+    I_ACUTE_LOWER,
+    I_ACUTE_UPPER,
+    O_ACUTE_LOWER,
+    O_ACUTE_UPPER,
+    U_ACUTE_LOWER,
+    U_ACUTE_UPPER,
+    N_TILDE_LOWER,
+    N_TILDE_UPPER,
+    U_DIAERESIS_LOWER,
+    U_DIAERESIS_UPPER,
+    FEMININE_ORDINAL_INDICATOR,
+    DEGREE_SIGN,
+    EURO_SIGN,
+    INVERTED_EXCLAMATION_MARK,
+    INVERTED_QUESTION_MARK,
+};
+
+const uint32_t PROGMEM unicode_map[] = {
+    [A_ACUTE_LOWER] = 0x00E1, // á
+    [A_ACUTE_UPPER] = 0x00C1, // Á
+    [E_ACUTE_LOWER] = 0x00E9, // é
+    [E_ACUTE_UPPER] = 0x00C9, // É
+    [I_ACUTE_LOWER] = 0x00ED, // í
+    [I_ACUTE_UPPER] = 0x00CD, // Í
+    [O_ACUTE_LOWER] = 0x00F3, // ó
+    [O_ACUTE_UPPER] = 0x00D3, // Ó
+    [U_ACUTE_LOWER] = 0x00FA, // ú
+    [U_ACUTE_UPPER] = 0x00DA, // Ú
+    [N_TILDE_LOWER] = 0x00F1, // ñ
+    [N_TILDE_UPPER] = 0x00D1, // Ñ
+    [U_DIAERESIS_LOWER] = 0x00FC, // ü
+    [U_DIAERESIS_UPPER] = 0x00DC, // Ü
+    [FEMININE_ORDINAL_INDICATOR] = 0x00AA, // ª
+    [DEGREE_SIGN] = 0x00B0, // °
+    [EURO_SIGN] = 0x20AC, // €
+    [INVERTED_EXCLAMATION_MARK] = 0x00A1, // ¡
+    [INVERTED_QUESTION_MARK] = 0x00BF, // ¿
+};
+
+#define SP_A UP(A_ACUTE_LOWER, A_ACUTE_UPPER)
+#define SP_E UP(E_ACUTE_LOWER, E_ACUTE_UPPER)
+#define SP_I UP(I_ACUTE_LOWER, I_ACUTE_UPPER)
+#define SP_O UP(O_ACUTE_LOWER, O_ACUTE_UPPER)
+#define SP_U UP(U_ACUTE_LOWER, U_ACUTE_UPPER)
+#define SP_N UP(N_TILDE_LOWER, N_TILDE_UPPER)
+#define SP_U_D UP(U_DIAERESIS_LOWER, U_DIAERESIS_UPPER)
+#define SP_ORD UP(DEGREE_SIGN, FEMININE_ORDINAL_INDICATOR)
+#define SP_EURO UM(EURO_SIGN)
+#define SP_EXCL UM(INVERTED_EXCLAMATION_MARK)
+#define SP_QUES UM(INVERTED_QUESTION_MARK)
+
+#define S_F LSFT_T(KC_F) // Shift when held / F when tapp
 #define S_J RSFT_T(KC_J) // Shift when held / J when tapped
+#define LSP_D LT(_SPANISH, KC_D) // Spanish Layer when held / D when tapped
+#define LSP_K LT(_SPANISH, KC_K) // Spanish Layer when held / K when tapped
+#define LS_S LT(_SYMBOLS, KC_S) // Numbers Layer when held / Caps Lock when tapped
+#define LS_L LT(_SYMBOLS, KC_L) // Numbers Layer when held / Caps Lock when tapped
 #define C_SPC LCMD_T(KC_SPC) // Command when held / Space when tapped
 #define LA_ENT LT(_ARROWS, KC_ENT) // Arrows Layer when held / Enter when tapped
 #define LAWALT LM(_ARROWS, MOD_LALT) // Arrows Layer + Alt when held
 #define LN_CAP LT(_NUMBERS, KC_CAPS) // Numbers Layer when held / Caps Lock when tapped
 #define HYPR_R HYPR(KC_R) // Hyper R
-#define SPECIAL MO(_SPECIAL) // Special Layer
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_BASE] = LAYOUT_split_3x6_3(
   //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-       KC_ESC,    KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                         KC_Y,    KC_U,    KC_I,    KC_O,   KC_P,   KC_DEL,
+       KC_ESC,    KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                         KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,  KC_DEL,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      KC_BSPC,    KC_A,    KC_S,   LSP_D,     S_F,    KC_G,                         KC_H,     S_J,   LSP_K,    KC_L, KC_SCLN,  KC_TAB,
+      KC_BSPC,    KC_A,    LS_S,    LSP_D,    S_F,    KC_G,                         KC_H,     S_J,   LSP_K,    LS_L, KC_SCLN,  KC_TAB,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
       KC_LGUI,    KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                         KC_N,    KC_M, KC_COMM,  KC_DOT, KC_SLSH,  KC_ENT,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
@@ -78,23 +137,23 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_NUMBERS] = LAYOUT_split_3x6_3(
   //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+      QK_BOOT, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_TOGG,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
       XXXXXXX,    KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                      KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      SPECIAL, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                           XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX, XXXXXXX, XXXXXXX
                                       //`--------------------------'  `--------------------------'
   ),
 
-    [_SPECIAL] = LAYOUT_split_3x6_3(
+    [_SPANISH] = LAYOUT_split_3x6_3(
   //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-      QK_BOOT, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_TOGG,
+       SP_ORD, SP_EXCL, XXXXXXX,    SP_E, XXXXXXX, XXXXXXX,                       SP_U_D,    SP_U,    SP_I,    SP_O, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+      XXXXXXX,    SP_A, XXXXXXX, XXXXXXX, KC_LSFT, XXXXXXX,                      XXXXXXX, KC_RSFT, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+      XXXXXXX, XXXXXXX, SP_EURO, XXXXXXX, XXXXXXX, XXXXXXX,                         SP_N, XXXXXXX, XXXXXXX, XXXXXXX, SP_QUES, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                           XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX, XXXXXXX, XXXXXXX
                                       //`--------------------------'  `--------------------------'
@@ -107,6 +166,6 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
   [_ARROWS]  = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_MPRV, KC_MNXT), ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(KC_RGHT, KC_LEFT), },
   [_SYMBOLS] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_MPRV, KC_MNXT), ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(KC_RGHT, KC_LEFT), },
   [_NUMBERS] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_MPRV, KC_MNXT), ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(KC_RGHT, KC_LEFT), },
-  [_SPECIAL] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_MPRV, KC_MNXT), ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(KC_RGHT, KC_LEFT), },
+  [_SPANISH] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_MPRV, KC_MNXT), ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(KC_RGHT, KC_LEFT), },
 };
 #endif

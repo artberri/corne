@@ -14,6 +14,8 @@ export QMK_HOME=$HOME/qmk_firmware
 
 Then, run the QMK Setup following the [QMK official guide](https://docs.qmk.fm/newbs_getting_started) for your OS.
 
+> If you are using macOS ensure that you select the Unicode Hex Input: _System Preferences → Keyboard → Input Sources → Unicode Hex Input_
+
 ### Installing this config
 
 ```sh
