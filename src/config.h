@@ -27,6 +27,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //#define TAPPING_TERM 100
 #define SPLIT_USB_DETECT
 #define UNICODE_SELECTED_MODES UNICODE_MODE_MACOS
+#define RGB_MATRIX_DEFAULT_ON false
+#define RGB_MATRIX_DEFAULT_HUE 195
 
 #ifdef RGBLIGHT_ENABLE
     #define RGBLIGHT_EFFECT_BREATHING

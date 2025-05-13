@@ -142,8 +142,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #define LAWSFT LM(_ARROWS, MOD_LSFT) // Arrows Layer with shift modifier when held
 #define HYPR_R HYPR(KC_R) // Hyper R
 #define ALT_Q LALT(KC_Q) // Alt + Q
-#define G_DOT LGUI(KC_DOT) // Command + .
-#define G_SPC LGUI(KC_SPC) // Command + Space
 #define G_B LGUI(KC_B) // Command + B
 #define G_C LGUI(KC_C) // Command + C
 #define G_V LGUI(KC_V) // Command + V
@@ -156,10 +154,14 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #define G_D LGUI(KC_D) // Command + D
 #define G_F LGUI(KC_F) // Command + F
 #define G_W LGUI(KC_W) // Command + W
-#define G_P LGUI(KC_P) // Command + P
-#define GS_P LSG(KC_P) // Shift + Command + P
 #define L_NMBRS DF(_NUMBERS) // Set Numbers Layer
 #define L_BASE DF(_BASE) // Set Base Layer
+// VS Code shortcuts
+#define G_P LGUI(KC_P) // Command + P
+#define GS_P LSG(KC_P) // Shift + Command + P
+#define G_DOT LGUI(KC_DOT) // Command + .
+#define G_SPC LGUI(KC_SPC) // Command + Space
+#define G_SLSH LGUI(KC_SLSH) // Command + /
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_BASE] = LAYOUT_split_3x6_3(
@@ -181,7 +183,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
       KC_LSFT,     G_A,     G_S, ALT_TAB,   ALT_Q,     G_F,                      KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      KC_LGUI,     G_Z,     G_X,     G_C,     G_V,     G_B,                         GS_P,     G_P, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+      KC_LGUI,     G_Z,     G_X,     G_C,     G_V,     G_B,                         GS_P,     G_P, XXXXXXX, XXXXXXX, G_SLSH, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                             G_SPC,   G_DOT, KC_LALT,    XXXXXXX, XXXXXXX, XXXXXXX
                                       //`--------------------------'  `--------------------------'
