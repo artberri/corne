@@ -156,6 +156,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #define G_D LGUI(KC_D) // Command + D
 #define G_F LGUI(KC_F) // Command + F
 #define G_W LGUI(KC_W) // Command + W
+#define G_P LGUI(KC_P) // Command + P
+#define GS_P LSG(KC_P) // Shift + Command + P
 #define L_NMBRS DF(_NUMBERS) // Set Numbers Layer
 #define L_BASE DF(_BASE) // Set Base Layer
 
@@ -179,7 +181,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
       KC_LSFT,     G_A,     G_S, ALT_TAB,   ALT_Q,     G_F,                      KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      KC_LGUI,     G_Z,     G_X,     G_C,     G_V,     G_B,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+      KC_LGUI,     G_Z,     G_X,     G_C,     G_V,     G_B,                         GS_P,     G_P, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                             G_SPC,   G_DOT, KC_LALT,    XXXXXXX, XXXXXXX, XXXXXXX
                                       //`--------------------------'  `--------------------------'
