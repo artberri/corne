@@ -125,43 +125,63 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #define SP_EURO UM(EURO_SIGN)
 #define SP_EXCL UM(INVERTED_EXCLAMATION_MARK)
 #define SP_QUES UM(INVERTED_QUESTION_MARK)
-// Better key names for modifiers
+// Shorter key names for modifiers
 #define S_F LSFT_T(KC_F) // Shift when held / F when tapp
 #define S_J RSFT_T(KC_J) // Shift when held / J when tapped
+#define S_ENT RSFT_T(KC_ENT) // Shift when held / Enter when tapped
+#define GUI_TAB LGUI_T(KC_TAB) // Command when held / Tab when tapped
+#define ALT_ESC LALT_T(KC_ESC) // Alt when held / Escape when tapped
+#define C_PSCR LCTL_T(KC_PSCR) // Control when held / Print Screen when tapped
 #define LSP_D LT(_SPANISH, KC_D) // Spanish Layer when held / D when tapped
 #define LSP_K LT(_SPANISH, KC_K) // Spanish Layer when held / K when tapped
 #define LS_S LT(_SYMBOLS, KC_S) // Numbers Layer when held / Caps Lock when tapped
 #define LS_L LT(_SYMBOLS, KC_L) // Numbers Layer when held / Caps Lock when tapped
-#define LA_SPC LT(_ARROWS, KC_SPC) // Command when held / Space when tapped
+#define LA_SPC LT(_ARROWS, KC_SPC) // Arrows Layer when held / Space when tapped
 #define LA_ENT LT(_ARROWS, KC_ENT) // Arrows Layer when held / Enter when tapped
-// #define LAWALT LM(_ARROWS, MOD_LALT) // Arrows Layer + Alt when held
 #define LN_CAP LT(_NUMBERS, KC_CAPS) // Numbers Layer when held / Caps Lock when tapped
+#define LAWSFT LM(_ARROWS, MOD_LSFT) // Arrows Layer with shift modifier when held
 #define HYPR_R HYPR(KC_R) // Hyper R
 #define ALT_Q LALT(KC_Q) // Alt + Q
+#define G_DOT LGUI(KC_DOT) // Command + .
+#define G_SPC LGUI(KC_SPC) // Command + Space
+#define G_B LGUI(KC_B) // Command + B
+#define G_C LGUI(KC_C) // Command + C
+#define G_V LGUI(KC_V) // Command + V
+#define G_X LGUI(KC_X) // Command + X
+#define G_Z LGUI(KC_Z) // Command + Z
+#define G_A LGUI(KC_A) // Command + A
+#define G_S LGUI(KC_S) // Command + S
+#define G_T LGUI(KC_T) // Command + T
+#define G_R LGUI(KC_R) // Command + R
+#define G_D LGUI(KC_D) // Command + D
+#define G_F LGUI(KC_F) // Command + F
+#define G_W LGUI(KC_W) // Command + W
+#define L_NMBRS DF(_NUMBERS) // Set Numbers Layer
+#define L_BASE DF(_BASE) // Set Base Layer
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_BASE] = LAYOUT_split_3x6_3(
   //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-       KC_ESC,    KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                         KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,  KC_DEL,
+      ALT_ESC,    KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                         KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,  KC_DEL,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      KC_BSPC,    KC_A,    LS_S,    LSP_D,    S_F,    KC_G,                         KC_H,     S_J,   LSP_K,    LS_L, KC_SCLN,  KC_TAB,
+      KC_BSPC,    KC_A,    LS_S,    LSP_D,    S_F,    KC_G,                         KC_H,     S_J,   LSP_K,    LS_L, KC_SCLN, GUI_TAB,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      KC_LGUI,    KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                         KC_N,    KC_M, KC_COMM,  KC_DOT, KC_SLSH,  KC_ENT,
+      KC_LSFT,    KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                         KC_N,    KC_M, KC_COMM,  KC_DOT, KC_SLSH,   S_ENT,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                          KC_PSCR, XXXXXXX,  LA_SPC,     LA_ENT,  LN_CAP,  HYPR_R
+                                           C_PSCR,  LAWSFT,  LA_SPC,     LA_ENT,  LN_CAP,  HYPR_R
                                       //`--------------------------'  `--------------------------'
 
   ),
 
     [_ARROWS] = LAYOUT_split_3x6_3(
   //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      KC_PGUP, KC_HOME,   KC_UP,  KC_END, XXXXXXX, XXXXXXX,
+      KC_LCTL, XXXXXXX,     G_W,     G_D,     G_R,     G_T,                      KC_PGUP, KC_HOME,   KC_UP,  KC_END, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      KC_LSFT, XXXXXXX, XXXXXXX, ALT_TAB,   ALT_Q, XXXXXXX,                      KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, XXXXXXX, XXXXXXX,
+      KC_LSFT,     G_A,     G_S, ALT_TAB,   ALT_Q,     G_F,                      KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      KC_LGUI, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+      KC_LGUI,     G_Z,     G_X,     G_C,     G_V,     G_B,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                          XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX, XXXXXXX, XXXXXXX
+                                            G_SPC,   G_DOT, KC_LALT,    XXXXXXX, XXXXXXX, XXXXXXX
                                       //`--------------------------'  `--------------------------'
   ),
 
@@ -179,13 +199,13 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_NUMBERS] = LAYOUT_split_3x6_3(
   //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-      QK_BOOT, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_TOGG,
+       L_BASE, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, QK_BOOT,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_TOGG,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
       KC_BSPC,    KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                      KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                          XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX, XXXXXXX, XXXXXXX
+                                          XXXXXXX, L_NMBRS, XXXXXXX,    XXXXXXX, XXXXXXX, XXXXXXX
                                       //`--------------------------'  `--------------------------'
   ),
 
