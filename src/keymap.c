@@ -51,6 +51,11 @@ enum unicode_names {
     INVERTED_QUESTION_MARK,
 };
 
+enum custom_keycodes {
+    SS_ARRW = SAFE_RANGE,
+    ALT_TAB,
+};
+
 const uint32_t PROGMEM unicode_map[] = {
     [A_ACUTE_LOWER] = 0x00E1, // á
     [A_ACUTE_UPPER] = 0x00C1, // Á
@@ -73,10 +78,18 @@ const uint32_t PROGMEM unicode_map[] = {
     [INVERTED_QUESTION_MARK] = 0x00BF, // ¿
 };
 
-enum custom_keycodes {
-    SS_ARRW = SAFE_RANGE,
-};
+bool is_alt_tab_active = false;
 
+// On layer change
+layer_state_t layer_state_set_user(layer_state_t state) {
+    if (is_alt_tab_active) {
+        unregister_code(KC_LALT);
+        is_alt_tab_active = false;
+    }
+    return state;
+}
+
+// Override keycodes
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
         case SS_ARRW:
@@ -84,11 +97,23 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 SEND_STRING("=>");
             }
             return false;
+        case ALT_TAB:
+            if (record->event.pressed) {
+                if (!is_alt_tab_active) {
+                    is_alt_tab_active = true;
+                    register_code(KC_LALT);
+                }
+                register_code(KC_TAB);
+            } else {
+                unregister_code(KC_TAB);
+            }
+            return false;
     }
 
     return true;
 }
 
+// Better key names for unicode characters
 #define SP_A UP(A_ACUTE_LOWER, A_ACUTE_UPPER)
 #define SP_E UP(E_ACUTE_LOWER, E_ACUTE_UPPER)
 #define SP_I UP(I_ACUTE_LOWER, I_ACUTE_UPPER)
@@ -100,18 +125,19 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #define SP_EURO UM(EURO_SIGN)
 #define SP_EXCL UM(INVERTED_EXCLAMATION_MARK)
 #define SP_QUES UM(INVERTED_QUESTION_MARK)
-
+// Better key names for modifiers
 #define S_F LSFT_T(KC_F) // Shift when held / F when tapp
 #define S_J RSFT_T(KC_J) // Shift when held / J when tapped
 #define LSP_D LT(_SPANISH, KC_D) // Spanish Layer when held / D when tapped
 #define LSP_K LT(_SPANISH, KC_K) // Spanish Layer when held / K when tapped
 #define LS_S LT(_SYMBOLS, KC_S) // Numbers Layer when held / Caps Lock when tapped
 #define LS_L LT(_SYMBOLS, KC_L) // Numbers Layer when held / Caps Lock when tapped
-#define C_SPC LCMD_T(KC_SPC) // Command when held / Space when tapped
+#define LA_SPC LT(_ARROWS, KC_SPC) // Command when held / Space when tapped
 #define LA_ENT LT(_ARROWS, KC_ENT) // Arrows Layer when held / Enter when tapped
-#define LAWALT LM(_ARROWS, MOD_LALT) // Arrows Layer + Alt when held
+// #define LAWALT LM(_ARROWS, MOD_LALT) // Arrows Layer + Alt when held
 #define LN_CAP LT(_NUMBERS, KC_CAPS) // Numbers Layer when held / Caps Lock when tapped
 #define HYPR_R HYPR(KC_R) // Hyper R
+#define ALT_Q LALT(KC_Q) // Alt + Q
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_BASE] = LAYOUT_split_3x6_3(
@@ -122,7 +148,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
       KC_LGUI,    KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                         KC_N,    KC_M, KC_COMM,  KC_DOT, KC_SLSH,  KC_ENT,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                          KC_PSCR,  LAWALT,   C_SPC,     LA_ENT,  LN_CAP,  HYPR_R
+                                          KC_PSCR, XXXXXXX,  LA_SPC,     LA_ENT,  LN_CAP,  HYPR_R
                                       //`--------------------------'  `--------------------------'
 
   ),
@@ -131,7 +157,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //,-----------------------------------------------------.                    ,-----------------------------------------------------.
       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      KC_PGUP, KC_HOME,   KC_UP,  KC_END, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      KC_LSFT, XXXXXXX, XXXXXXX,  KC_TAB,    KC_Q, XXXXXXX,                      KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, XXXXXXX, XXXXXXX,
+      KC_LSFT, XXXXXXX, XXXXXXX, ALT_TAB,   ALT_Q, XXXXXXX,                      KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
       KC_LGUI, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
@@ -143,7 +169,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //,-----------------------------------------------------.                    ,-----------------------------------------------------.
       XXXXXXX, KC_EXLM,   KC_AT, KC_LCBR, KC_RCBR, KC_PIPE,                      KC_PLUS, KC_DQUO, KC_UNDS, XXXXXXX, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      XXXXXXX, KC_TILD, KC_HASH, KC_LPRN, KC_RPRN, KC_AMPR,                       KC_EQL, KC_QUOT, KC_MINS, XXXXXXX, KC_COLN, XXXXXXX,
+      KC_BSPC, KC_TILD, KC_HASH, KC_LPRN, KC_RPRN, KC_AMPR,                       KC_EQL, KC_QUOT, KC_MINS, XXXXXXX, KC_COLN, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
       XXXXXXX, KC_BSLS,  KC_DLR, KC_LBRC, KC_RBRC, KC_PERC,                      KC_ASTR,  KC_GRV,   KC_LT,   KC_GT, KC_QUES, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
@@ -155,7 +181,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //,-----------------------------------------------------.                    ,-----------------------------------------------------.
       QK_BOOT, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_TOGG,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      XXXXXXX,    KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                      KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    XXXXXXX,
+      KC_BSPC,    KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                      KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
@@ -167,7 +193,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //,-----------------------------------------------------.                    ,-----------------------------------------------------.
        SP_ORD, SP_EXCL, XXXXXXX,    SP_E, XXXXXXX, XXXXXXX,                       SP_U_D,    SP_U,    SP_I,    SP_O, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      XXXXXXX,    SP_A, XXXXXXX, XXXXXXX, KC_LSFT, XXXXXXX,                      XXXXXXX, KC_RSFT, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+      KC_BSPC,    SP_A, XXXXXXX, XXXXXXX, KC_LSFT, XXXXXXX,                      XXXXXXX, KC_RSFT, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
       XXXXXXX, XXXXXXX, SP_EURO, XXXXXXX, XXXXXXX, XXXXXXX,                         SP_N, XXXXXXX, XXXXXXX, XXXXXXX, SP_QUES, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
