@@ -90,30 +90,6 @@ layer_state_t layer_state_set_user(layer_state_t state) {
     return state;
 }
 
-// Override keycodes
-bool process_record_user(uint16_t keycode, keyrecord_t *record) {
-    switch (keycode) {
-        case SS_ARRW:
-            if (record->event.pressed) {
-                SEND_STRING("=>");
-            }
-            return false;
-        case ALT_TAB:
-            if (record->event.pressed) {
-                if (!is_alt_tab_active) {
-                    is_alt_tab_active = true;
-                    register_code(KC_LALT);
-                }
-                register_code(KC_TAB);
-            } else {
-                unregister_code(KC_TAB);
-            }
-            return false;
-    }
-
-    return true;
-}
-
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     if (host_keyboard_led_state().caps_lock) {
         for (uint8_t i = led_min; i < led_max; i++) {
@@ -124,6 +100,49 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     }
     return false;
 }
+
+
+// OLED
+// #ifdef OLED_ENABLE
+//     // Rotate OLED
+//     oled_rotation_t oled_init_user(oled_rotation_t rotation) {
+//         return OLED_ROTATION_270;
+//     }
+
+//     // Draw to OLED
+//     bool oled_task_user() {
+//         // Set cursor position
+//         oled_set_cursor(0, 1);
+
+//         if (is_keyboard_master()) {
+//             // Switch on current active layer
+//             switch (get_highest_layer(layer_state)) {
+//                 case _BASE :
+//                     oled_write("  M\n  A\n  I\n  N\n  ♥\n   \n   \n   \n   ", false);
+//                     break;
+//                 case _ARROWS :
+//                     oled_write("  A\n  R\n  R\n  O\n  W\n   \n   \n   \n   ", false);
+//                     break;
+//                 case _SHORTCUTS :
+//                     oled_write("  S\n  H\n  O\n  R\n  T\n  C\n  U\n  T\n  S", false);
+//                     break;
+//                 case _SYMBOLS :
+//                     oled_write("  S\n  Y\n  M\n  B\n  O\n  L\n  S\n   \n   ", false);
+//                     break;
+//                 case _NUMBERS :
+//                     oled_write("  N\n  U\n  M\n  B\n  E\n  R\n  S\n   \n   ", false);
+//                     break;
+//                 case _SPANISH :
+//                     oled_write("  S\n  P\n  A\n  N\n  I\n  S\n  H\n   \n   ", false);
+//                     break;
+//             }
+//         } else {
+//             oled_write("Right", false);
+//         }
+
+//         return false;
+//     }
+// #endif
 
 // Better key names for unicode characters
 #define SP_A UP(A_ACUTE_LOWER, A_ACUTE_UPPER)
@@ -204,13 +223,13 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_SHORTCUTS] = LAYOUT_split_3x6_3(
   //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-      XXXXXXX, XXXXXXX,     G_W,     G_D,     G_R,     G_T,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,     G_P, XXXXXXX,
+      XXXXXXX, XXXXXXX,     G_W,     G_D,     G_R,     G_T,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
         G_SPC,     G_A,     G_S, ALT_TAB,   ALT_Q,     G_F,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
         G_DOT,     G_Z,     G_X,     G_C,     G_V,     G_B,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,  G_SLSH, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                          XXXXXXX, XXXXXXX, XXXXXXX,    XXXXXXX, XXXXXXX, XXXXXXX
+                                          XXXXXXX, XXXXXXX, XXXXXXX,        G_P,    GS_P, XXXXXXX
                                       //`--------------------------'  `--------------------------'
   ),
 
@@ -260,4 +279,275 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
   [_NUMBERS]   = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_MPRV, KC_MNXT), ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(KC_RGHT, KC_LEFT), },
   [_SPANISH]   = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_MPRV, KC_MNXT), ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(KC_RGHT, KC_LEFT), },
 };
+#endif
+
+static char     key_name = ' ';
+static uint16_t last_keycode;
+static uint8_t  last_row;
+static uint8_t  last_col;
+static const char PROGMEM code_to_name[60] = {' ', ' ', ' ', ' ', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'R', 'E', 'B', 'T', '_', '-', '=', '[', ']', '\\', '#', ';', '\'', '`', ',', '.', '/', ' ', ' ', ' '};
+
+void set_keylog(uint16_t keycode, keyrecord_t *record) {
+    // save the row and column (useful even if we can't find a keycode to show)
+    last_row = record->event.key.row;
+    last_col = record->event.key.col;
+
+    key_name     = ' ';
+    last_keycode = keycode;
+    if (IS_QK_MOD_TAP(keycode)) {
+        if (record->tap.count) {
+            keycode = QK_MOD_TAP_GET_TAP_KEYCODE(keycode);
+        } else {
+            keycode = 0xE0 + biton(QK_MOD_TAP_GET_MODS(keycode) & 0xF) + biton(QK_MOD_TAP_GET_MODS(keycode) & 0x10);
+        }
+    } else if (IS_QK_LAYER_TAP(keycode) && record->tap.count) {
+        keycode = QK_LAYER_TAP_GET_TAP_KEYCODE(keycode);
+    } else if (IS_QK_MODS(keycode)) {
+        keycode = QK_MODS_GET_BASIC_KEYCODE(keycode);
+    } else if (IS_QK_ONE_SHOT_MOD(keycode)) {
+        keycode = 0xE0 + biton(QK_ONE_SHOT_MOD_GET_MODS(keycode) & 0xF) + biton(QK_ONE_SHOT_MOD_GET_MODS(keycode) & 0x10);
+    }
+    if (keycode > ARRAY_SIZE(code_to_name)) {
+        return;
+    }
+
+    // update keylog
+    key_name = pgm_read_byte(&code_to_name[keycode]);
+}
+
+
+
+// Override keycodes
+bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (record->event.pressed) {
+        set_keylog(keycode, record);
+    }
+
+    switch (keycode) {
+        case SS_ARRW:
+            if (record->event.pressed) {
+                SEND_STRING("=>");
+            }
+            return false;
+        case ALT_TAB:
+            if (record->event.pressed) {
+                if (!is_alt_tab_active) {
+                    is_alt_tab_active = true;
+                    register_code(KC_LALT);
+                }
+                register_code(KC_TAB);
+            } else {
+                unregister_code(KC_TAB);
+            }
+            return false;
+    }
+
+    return true;
+}
+
+
+#ifdef OLED_ENABLE
+    // static const char *depad_str(const char *depad_str, char depad_char) {
+    //     while (*depad_str == depad_char)
+    //         ++depad_str;
+    //     return depad_str;
+    // }
+
+    static const char PROGMEM top_border[]  = {0x01, 0x02, 0x02, 0x02, 0x03, 0};
+    static const char PROGMEM vertical_border[]  = {0x06, 0};
+    static const char PROGMEM middle_border[]  = {0x07, 0x02, 0x02, 0x02, 0x08, 0};
+    static const char PROGMEM bottom_border[]  = {0x04, 0x02, 0x02, 0x02, 0x05, 0};
+
+    oled_rotation_t oled_init_user(oled_rotation_t rotation) {
+        return is_keyboard_left() ? OLED_ROTATION_270 : OLED_ROTATION_0;
+    }
+
+    static void oled_render_layer_state(void) {
+        oled_write_P(top_border, false);
+        oled_write_P(vertical_border, false);
+        oled_write_P(PSTR("   "), false);
+        oled_write_P(vertical_border, false);
+        switch (get_highest_layer(layer_state)) {
+            case _BASE:
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" Q "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" W "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" E "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" R "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" T "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" Y "), false);
+                oled_write_P(vertical_border, false);
+                break;
+            case _ARROWS:
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" A "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" R "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" R "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" O "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" W "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" S "), false);
+                oled_write_P(vertical_border, false);
+                break;
+            case _SHORTCUTS:
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" S "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" H "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" R "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" T "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" C "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" T "), false);
+                oled_write_P(vertical_border, false);
+                break;
+            case _SYMBOLS:
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" S "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" Y "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" M "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" B "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" O "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" L "), false);
+                oled_write_P(vertical_border, false);
+                break;
+            case _NUMBERS:
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" N "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" U "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" M "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" B "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" E "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" R "), false);
+                oled_write_P(vertical_border, false);
+                break;
+            case _SPANISH:
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" A "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" C "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" U "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" T "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" E "), false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(vertical_border, false);
+                oled_write_P(PSTR(" S "), false);
+                oled_write_P(vertical_border, false);
+                break;
+            default:
+                oled_write_ln_P(PSTR("?????"), false);
+                break;
+        }
+        oled_write_P(vertical_border, false);
+        oled_write_P(PSTR("   "), false);
+        oled_write_P(vertical_border, false);
+        oled_write_P(middle_border, false);
+        oled_write_P(vertical_border, false);
+        oled_write_P(PSTR("   "), false);
+        oled_write_P(vertical_border, false);
+    }
+
+
+
+    static void oled_render_keylog(void) {
+        oled_write_P(vertical_border, false);
+        oled_write_P(PSTR(" "), false);
+        oled_write_char('0' + last_row, false);
+        oled_write_P(PSTR(" "), false);
+        oled_write_P(vertical_border, false);
+        oled_write_P(vertical_border, false);
+        oled_write_P(PSTR(" X "), false);
+        oled_write_P(vertical_border, false);
+        oled_write_P(vertical_border, false);
+        oled_write_P(PSTR(" "), false);
+        oled_write_char('0' + last_col, false);
+        oled_write_P(PSTR(" "), false);
+        oled_write_P(vertical_border, false);
+        oled_write_P(vertical_border, false);
+        oled_write_P(PSTR("   "), false);
+        oled_write_P(vertical_border, false);
+        oled_write_P(bottom_border, false);
+        // oled_write_P(PSTR(", k"), false);
+        // const char *last_keycode_str = get_u16_str(last_keycode, ' ');
+        // oled_write(depad_str(last_keycode_str, ' '), false);
+        // oled_write_P(PSTR(":"), false);
+        // oled_write_char(key_name, false);
+        // oled_advance_page(true);
+    }
+
+    __attribute__((weak)) void oled_render_logo(void) {
+        // clang-format off
+        static const char PROGMEM crkbd_logo[] = {
+            0x80, 0x81, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87, 0x88, 0x89, 0x8a, 0x8b, 0x8c, 0x8d, 0x8e, 0x8f, 0x90, 0x91, 0x92, 0x93, 0x94,
+            0xa0, 0xa1, 0xa2, 0xa3, 0xa4, 0xa5, 0xa6, 0xa7, 0xa8, 0xa9, 0xaa, 0xab, 0xac, 0xad, 0xae, 0xaf, 0xb0, 0xb1, 0xb2, 0xb3, 0xb4,
+            0xc0, 0xc1, 0xc2, 0xc3, 0xc4, 0xc5, 0xc6, 0xc7, 0xc8, 0xc9, 0xca, 0xcb, 0xcc, 0xcd, 0xce, 0xcf, 0xd0, 0xd1, 0xd2, 0xd3, 0xd4,
+            0};
+        // clang-format on
+        oled_write_P(crkbd_logo, false);
+    }
+
+
+    bool oled_task_user(void) {
+        if (is_keyboard_master()) {
+            oled_render_layer_state();
+            oled_render_keylog();
+        } else {
+            oled_render_logo();
+        }
+        return false;
+    }
 #endif
