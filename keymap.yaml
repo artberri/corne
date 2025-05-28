@@ -1,0 +1,64 @@
+layout:
+  qmk_keyboard: crkbd/rev1
+  layout_name: LAYOUT_split_3x6_3
+layers:
+  QWERTY:
+    - [Esc, Q, W, E, R, T, Y, U, I, O, P, Delete]
+    - [BSpace, A, {h: SYMBLS, t: S}, {h: SPNSH, t: D}, {h: Shift, t: F}, {h: Gui, t: G}, {h: Gui, t: H}, {h: Shift, t: J}, {h: SPNSH, t: K}, {h: SYMBLS, t: L}, ";", Tab]
+    - [Shift, Z, X, C, V, B, N, M, ",", ., /, {h: Shift, t: Enter}]
+    - {h: Ctrl,  t: PrScr}
+    - {h: SHRTCTS, type: trans, left: "Shift +"}
+    - {h: SHRTCTS, t: Space}
+    - {h: ARROWS,   t: Enter }
+    - {h: NMBRS, t: CpsLck}
+    - {h: Alt, t: 'Hypr+R'}
+  ARROWS:
+    - [ {type: ghost}, {type: ghost}, {type: ghost}, {type: ghost}, {type: ghost}, {type: ghost}, PgUp, Home, Up, End, {type: ghost}, {type: ghost}]
+    - [{type: ghost}, {type: ghost}, {type: ghost}, {type: ghost}, {t: Shift}, Gui, PgDown, Left, Down, Right, {type: ghost}, {type: ghost}]
+    - [{type: ghost}, {type: ghost}, {type: ghost}, {type: ghost}, {type: ghost}, {type: ghost}, {type: ghost}, {type: ghost}, {type: ghost}, {type: ghost}, {type: ghost}, {type: ghost}]
+    - {type: ghost}
+    - {t: Ctrl}
+    - {t: Alt}
+    - {type: held}
+    - {type: ghost}
+    - {type: ghost}
+  SHRTCTS:
+    - [{type: ghost}, {type: ghost},  {t: Gui+W},  {t: Gui+D},  {t: Gui+R},   {t: Gui+T}, {t: Gui+Y}, {type: ghost}, {type: ghost}, {type: ghost}, {type: ghost}, {type: ghost}]
+    - [{t: Gui+Space}, {t: Gui+A}, {t: Gui+S}, {t: AltTab}, {t: CLI}, {t: Gui+F}, {type: ghost}, {t: Shift}, {type: ghost}, {t: Gui+L}, {type: ghost}, {type: ghost}]
+    - [{t: Gui+.}, {t: Gui+Z}, {t: Gui+X}, {t: Gui+C}, {t: Gui+V}, {t: Gui+B}, {type: ghost}, {type: ghost}, {type: ghost}, {type: ghost}, {t: Gui+/}, {type: ghost}]
+    - {type: ghost}
+    - {type: held}
+    - {type: held}
+    - {t: Gui+P}
+    - {t: Gui+Shft+P}
+    - {type: ghost}
+  SYMBLS:
+    - [{type: ghost}, {t: "!"}, {t: "@"}, {t: "{"}, {t: "}"}, {t: "|"}, {t: "+"}, {t: "\""}, {t: "_"}, {type: ghost}, {type: ghost}, {type: ghost}]
+    - [BSpace, {t: "~"}, {t: "#"}, {t: "("}, {t: ")", type: held}, {t: "&"}, {t: "="}, {t: "'", type: held}, {t: "-"}, {type: ghost}, {t: ":"}, {type: ghost}]
+    - [{type: ghost}, {t: "\\"}, {t: "$"}, {t: "["}, {t: "]"}, {t: "%"}, {t: "*"}, {t: "`"}, {t: "<"}, {t: ">"}, {t: "?"}, {type: ghost}]
+    - {type: ghost}
+    - {type: ghost}
+    - {t: "=>"}
+    - {type: ghost}
+    - {type: ghost}
+    - {type: ghost}
+  NMBRS:
+    - [{t: QWERTY}, {type: ghost}, {type: ghost}, {type: ghost}, {type: ghost}, {t: FLASH}, {type: ghost}, {type: ghost}, {type: ghost}, {type: ghost}, {type: ghost}, {t: "LIGHTS"}]
+    - [BSpace, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, Tab]
+    - [{type: ghost}, {type: ghost}, {type: ghost}, {type: ghost},  {type: ghost}, {type: ghost}, {type: ghost}, {type: ghost}, ",", ., /, {type: ghost}]
+    - {type: ghost}
+    - {t: NMBRS}
+    - {t: Space}
+    - {t: Enter}
+    - {type: held}
+    - {type: ghost}
+  SPNSH:
+    - ["°", "¡", {type: ghost}, "é", {type: ghost}, {type: ghost}, "ü", "ú", "í", "ó", {type: ghost}, {type: ghost}]
+    - [BSpace, "á", {type: ghost}, {type: held}, {t: Shift}, {type: ghost}, {type: ghost}, {t: Shift}, {type: held}, {type: ghost}, {type: ghost}, Tab]
+    - [{type: ghost}, {type: ghost}, "€", {type: ghost}, {type: ghost}, {type: ghost}, "ñ", {type: ghost}, {type: ghost}, {type: ghost}, "¿", {type: ghost}]
+    - {type: ghost}
+    - {type: ghost}
+    - {type: ghost}
+    - {type: ghost}
+    - {type: ghost}
+    - {type: ghost}
