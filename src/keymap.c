@@ -55,6 +55,7 @@ enum unicode_names {
 enum custom_keycodes {
     SS_ARRW = SAFE_RANGE,
     ALT_TAB,
+    Q_TERM
 };
 
 const uint32_t PROGMEM unicode_map[] = {
@@ -117,21 +118,31 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
 #define S_F LSFT_T(KC_F) // Shift when held / F when tapp
 #define S_J RSFT_T(KC_J) // Shift when held / J when tapped
 #define S_ENT RSFT_T(KC_ENT) // Shift when held / Enter when tapped
-#define GUI_G LGUI_T(KC_G) // Command when held / G when tapped
-#define GUI_H LGUI_T(KC_H) // Command when held / H when tapped
-#define C_PSCR LCTL_T(KC_PSCR) // Control when held / Print Screen when tapped
+#define GUI_G LGUI_T(KC_G) // Left Command when held / G when tapped
+#define GUI_H RGUI_T(KC_H) // Right Command when held / H when tapped
+#define H_ESC HYPR_T(KC_ESC) // Hyper when held / Escape when tapped
+#define M_PSCR MEH_T(KC_PSCR) // Meh when held / Print Screen when tapped
+#define ALT_B LALT_T(KC_B) // Alt when held / B when tapped
+#define ALT_N RALT_T(KC_N) // Alt when held / N when tapped
+#define CTL_V LCTL_T(KC_V) // Control when held / V when tapped
+#define CTL_M RCTL_T(KC_M) // Control when held / M when tapped
 #define LSP_D LT(_SPANISH, KC_D) // Spanish Layer when held / D when tapped
 #define LSP_K LT(_SPANISH, KC_K) // Spanish Layer when held / K when tapped
 #define LS_S LT(_SYMBOLS, KC_S) // Symbols Layer when held / S when tapped
 #define LS_L LT(_SYMBOLS, KC_L) // Symbols Layer when held / L when tapped
 #define LS_2 LT(_SYMBOLS, KC_2) // Symbols Layer when held / 2 when tapped
 #define LS_9 LT(_SYMBOLS, KC_9) // Symbols Layer when held / 9 when tapped
+#define LSH_R LT(_SHORTCUTS, KC_R) // Shortcuts Layer when held / R when tapped
 #define LSH_SPC LT(_SHORTCUTS, KC_SPC) // Shortcuts Layer when held / Space when tapped
+#define LSH_ESC LT(_SHORTCUTS, LALT(KC_Q)) // Shortcuts Layer when held / Caps Lock when tapped
 #define LSHWSFT LM(_SHORTCUTS, MOD_LSFT) // Shortcuts Layer with shift modifier when held
 #define LA_ENT LT(_ARROWS, KC_ENT) // Arrows Layer when held / Enter when tapped
 #define LN_CAP LT(_NUMBERS, KC_CAPS) // Numbers Layer when held / Caps Lock when tapped
-#define HYPR_R LALT_T(HYPR(KC_R)) // Alt when held / Hyper R when tapped
+#define HYPR_P HYPR(KC_P) // Hyper P when tapped
+#define HYPR_O HYPR(KC_O) // Hyper O when tapped
 #define ALT_Q LALT(KC_Q) // Alt + Q
+#define GUIALTQ LSG_T(KC_F17) // Command + Shift when held / Alt + Q when tapped
+#define GUI_SPC LGUI_T(KC_SPC) // Command when held / Space when tapped
 #define G_B LGUI(KC_B) // Command + B
 #define G_C LGUI(KC_C) // Command + C
 #define G_V LGUI(KC_V) // Command + V
@@ -158,13 +169,13 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_BASE] = LAYOUT_split_3x6_3(
   //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-       KC_ESC,    KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                         KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,  KC_DEL,
+       KC_ESC,    KC_Q,    KC_W,    KC_E,   LSH_R,    KC_T,                         KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,  KC_DEL,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
       KC_BSPC,    KC_A,    LS_S,    LSP_D,    S_F,   GUI_G,                        GUI_H,     S_J,   LSP_K,    LS_L, KC_SCLN,  KC_TAB,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      KC_LSFT,    KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                         KC_N,    KC_M, KC_COMM,  KC_DOT, KC_SLSH,   S_ENT,
+       KC_SPC,    KC_Z,    KC_X,    KC_C,   CTL_V,   ALT_B,                        ALT_N,   CTL_M, KC_COMM,  KC_DOT, KC_SLSH,   S_ENT,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                           C_PSCR, LSHWSFT, LSH_SPC,     LA_ENT,  LN_CAP,  HYPR_R
+                                           M_PSCR,   H_ESC, GUI_SPC,     LA_ENT,  LN_CAP,  HYPR_P
                                       //`--------------------------'  `--------------------------'
   ),
 
@@ -174,7 +185,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_LSFT, KC_LGUI,                      KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_LCTL, KC_LALT,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                           XXXXXXX, KC_LCTL, KC_LALT,    XXXXXXX, XXXXXXX, XXXXXXX
                                       //`--------------------------'  `--------------------------'
@@ -182,7 +193,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_SHORTCUTS] = LAYOUT_split_3x6_3(
   //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-      XXXXXXX, XXXXXXX,     G_W,     G_D,     G_R,     G_T,                          G_Y, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+      XXXXXXX, XXXXXXX,     G_W, ALT_TAB,     G_R,     G_T,                          G_Y, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
         G_SPC,     G_A,     G_S, ALT_TAB,   ALT_Q,     G_F,                      XXXXXXX, KC_RSFT, XXXXXXX,     G_L, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
@@ -212,7 +223,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      XXXXXXX, XXXXXXX, KC_COMM,  KC_DOT, KC_SLSH, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                          XXXXXXX, L_NMBRS,  KC_SPC,     KC_ENT, XXXXXXX, XXXXXXX
+                                          XXXXXXX, L_NMBRS,  KC_SPC,     KC_ENT,  L_BASE, XXXXXXX
                                       //`--------------------------'  `--------------------------'
   ),
 
@@ -284,6 +295,11 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
     switch (keycode) {
         case SS_ARRW:
+            if (record->event.pressed) {
+                SEND_STRING("=>");
+            }
+            return false;
+        case Q_TERM:
             if (record->event.pressed) {
                 SEND_STRING("=>");
             }

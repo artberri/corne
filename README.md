@@ -27,6 +27,8 @@ export ARTBERRI_CORNE_HOME=/path/to/clone/this/repo
 git clone git@github.com:artberri/corne.git $ARTBERRI_CORNE_HOME
 # Create symlink for the keymap
 ln -s $ARTBERRI_CORNE_HOME/src $QMK_HOME/keyboards/crkbd/keymaps/artberri
+# Set default keyboard
+qmk config user.keyboard=crkbd/rev1
 # Set default keymap
 qmk config user.keymap=artberri
 ```
