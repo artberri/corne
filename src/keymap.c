@@ -55,7 +55,6 @@ enum unicode_names {
 enum custom_keycodes {
     SS_ARRW = SAFE_RANGE,
     ALT_TAB,
-    Q_TERM
 };
 
 const uint32_t PROGMEM unicode_map[] = {
@@ -133,15 +132,10 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
 #define LS_2 LT(_SYMBOLS, KC_2) // Symbols Layer when held / 2 when tapped
 #define LS_9 LT(_SYMBOLS, KC_9) // Symbols Layer when held / 9 when tapped
 #define LSH_R LT(_SHORTCUTS, KC_R) // Shortcuts Layer when held / R when tapped
-#define LSH_SPC LT(_SHORTCUTS, KC_SPC) // Shortcuts Layer when held / Space when tapped
-#define LSH_ESC LT(_SHORTCUTS, LALT(KC_Q)) // Shortcuts Layer when held / Caps Lock when tapped
-#define LSHWSFT LM(_SHORTCUTS, MOD_LSFT) // Shortcuts Layer with shift modifier when held
 #define LA_ENT LT(_ARROWS, KC_ENT) // Arrows Layer when held / Enter when tapped
 #define LN_CAP LT(_NUMBERS, KC_CAPS) // Numbers Layer when held / Caps Lock when tapped
 #define HYPR_P HYPR(KC_P) // Hyper P when tapped
-#define HYPR_O HYPR(KC_O) // Hyper O when tapped
 #define ALT_Q LALT(KC_Q) // Alt + Q
-#define GUIALTQ LSG_T(KC_F17) // Command + Shift when held / Alt + Q when tapped
 #define GUI_SPC LGUI_T(KC_SPC) // Command when held / Space when tapped
 #define G_B LGUI(KC_B) // Command + B
 #define G_C LGUI(KC_C) // Command + C
@@ -295,11 +289,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
     switch (keycode) {
         case SS_ARRW:
-            if (record->event.pressed) {
-                SEND_STRING("=>");
-            }
-            return false;
-        case Q_TERM:
             if (record->event.pressed) {
                 SEND_STRING("=>");
             }
