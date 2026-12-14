@@ -55,6 +55,7 @@ enum unicode_names {
 enum custom_keycodes {
     SS_ARRW = SAFE_RANGE,
     ALT_TAB,
+    MAC_LNX,
 };
 
 const uint32_t PROGMEM unicode_map[] = {
@@ -211,7 +212,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_NUMBERS] = LAYOUT_split_3x6_3(
   //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-       L_BASE, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, QK_BOOT,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_TOGG,
+       L_BASE, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, QK_BOOT,                      MAC_LNX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, RM_TOGG,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
       KC_BSPC,    KC_1,    LS_2,    KC_3,    KC_4,    KC_5,                      KC_6,    KC_7,    KC_8,    LS_9,    KC_0,     KC_TAB,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
@@ -281,6 +282,30 @@ void set_keylog(uint16_t keycode, keyrecord_t *record) {
 
 
 
+// Mac/Linux mode: Linux swaps Ctrl and GUI (so Cmd shortcuts become Ctrl ones) and types Unicode with Ctrl+Shift+U
+static bool is_linux_mode(void) {
+    return keymap_config.swap_lctl_lgui;
+}
+
+static void sync_unicode_mode(void) {
+    uint8_t mode = is_linux_mode() ? UNICODE_MODE_LINUX : UNICODE_MODE_MACOS;
+    if (get_unicode_input_mode() != mode) {
+        set_unicode_input_mode(mode);
+    }
+}
+
+static void os_toggle(void) {
+    keymap_config.swap_lctl_lgui = !keymap_config.swap_lctl_lgui;
+    keymap_config.swap_rctl_rgui = keymap_config.swap_lctl_lgui;
+    eeconfig_update_keymap(&keymap_config);
+    clear_keyboard(); // prevent stuck modifiers
+    sync_unicode_mode();
+}
+
+void keyboard_post_init_user(void) {
+    sync_unicode_mode();
+}
+
 // Override keycodes
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     if (record->event.pressed) {
@@ -291,6 +316,11 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         case SS_ARRW:
             if (record->event.pressed) {
                 SEND_STRING("=>");
+            }
+            return false;
+        case MAC_LNX:
+            if (record->event.pressed) {
+                os_toggle();
             }
             return false;
         case ALT_TAB:

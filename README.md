@@ -17,6 +17,8 @@ export QMK_HOME=$HOME/qmk_firmware
 Then, run the QMK Setup following the [QMK official guide](https://docs.qmk.fm/newbs_getting_started) for your OS.
 
 > If you are using macOS ensure that you select the Unicode Hex Input: _System Preferences → Keyboard → Input Sources → Unicode Hex Input_
+>
+> On Linux, switch the keyboard to Linux mode (see [macOS and Linux](#macos-and-linux)). Unicode characters are then typed with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd>, which works out of the box on Ubuntu (IBus).
 
 ### Installing this config
 
@@ -40,3 +42,12 @@ qmk compile
 ```
 
 Use `qmk flash` or the [QMK Toolbox](https://qmk.fm/toolbox) to flash your keyboard.
+
+## macOS and Linux
+
+The keymap is designed for macOS. The `MAC_LNX` key (Numbers layer, <kbd>Y</kbd> position) switches the keyboard to Linux mode and back:
+
+- Control and Command are swapped, so the same keys give <kbd>Ctrl</kbd>+<kbd>C</kbd> on Linux where they give <kbd>⌘</kbd>+<kbd>C</kbd> on macOS.
+- Unicode characters are typed with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd> instead of macOS's Unicode Hex Input.
+
+The mode is saved on the keyboard, so it survives unplugging.
