@@ -490,37 +490,55 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         oled_write_P(PSTR("   "), false);
         oled_write_P(vertical_border, false);
         oled_write_P(middle_border, false);
-        oled_write_P(vertical_border, false);
-        oled_write_P(PSTR("   "), false);
-        oled_write_P(vertical_border, false);
     }
 
 
 
-    static void oled_render_keylog(void) {
+    // Mod indicator glyphs, see artberrifont.c
+    #define GLYPH_OFF  0x09 // small cross
+    #define GLYPH_CMD  0x0B // ⌘
+    #define GLYPH_OPT  0x0C // ⌥
+    #define GLYPH_CTRL 0x0E // ⌃
+
+    static void oled_render_mods(void) {
+        uint8_t mods  = get_mods();
+        bool    ctrl  = mods & MOD_MASK_CTRL;
+        bool    shift = mods & MOD_MASK_SHIFT;
+        bool    alt   = mods & MOD_MASK_ALT;
+        bool    gui   = mods & MOD_MASK_GUI;
+
         oled_write_P(vertical_border, false);
-        oled_write_P(PSTR(" "), false);
+        if (ctrl && shift && alt && gui) {
+            oled_write_P(PSTR("HYP"), false);
+        } else if (ctrl && shift && alt) {
+            oled_write_P(PSTR("MEH"), false);
+        } else if (is_linux_mode()) {
+            // Slots follow the keys (G/H, B/N, V/M), which send Ctrl, Alt, Super when Ctrl and GUI are swapped
+            oled_write_char(ctrl ? 'C' : GLYPH_OFF, false);
+            oled_write_char(alt ? 'A' : GLYPH_OFF, false);
+            oled_write_char(gui ? 'S' : GLYPH_OFF, false);
+        } else {
+            oled_write_char(gui ? GLYPH_CMD : GLYPH_OFF, false);
+            oled_write_char(alt ? GLYPH_OPT : GLYPH_OFF, false);
+            oled_write_char(ctrl ? GLYPH_CTRL : GLYPH_OFF, false);
+        }
+        oled_write_P(vertical_border, false);
+    }
+
+    static void oled_render_status(void) {
+        // Last pressed key: row X column
+        oled_write_P(vertical_border, false);
         oled_write_char('0' + last_row, false);
-        oled_write_P(PSTR(" "), false);
-        oled_write_P(vertical_border, false);
-        oled_write_P(vertical_border, false);
-        oled_write_P(PSTR(" X "), false);
-        oled_write_P(vertical_border, false);
-        oled_write_P(vertical_border, false);
-        oled_write_P(PSTR(" "), false);
+        oled_write_char('X', false);
         oled_write_char('0' + last_col, false);
-        oled_write_P(PSTR(" "), false);
         oled_write_P(vertical_border, false);
+        oled_write_P(middle_border, false);
+        oled_render_mods();
+        oled_write_P(middle_border, false);
         oled_write_P(vertical_border, false);
-        oled_write_P(PSTR("   "), false);
+        oled_write_P(is_linux_mode() ? PSTR("LNX") : PSTR("MAC"), false);
         oled_write_P(vertical_border, false);
         oled_write_P(bottom_border, false);
-        // oled_write_P(PSTR(", k"), false);
-        // const char *last_keycode_str = get_u16_str(last_keycode, ' ');
-        // oled_write(depad_str(last_keycode_str, ' '), false);
-        // oled_write_P(PSTR(":"), false);
-        // oled_write_char(key_name, false);
-        // oled_advance_page(true);
     }
 
     __attribute__((weak)) void oled_render_logo(void) {
@@ -538,7 +556,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     bool oled_task_user(void) {
         if (is_keyboard_master()) {
             oled_render_layer_state();
-            oled_render_keylog();
+            oled_render_status();
         } else {
             oled_render_logo();
         }

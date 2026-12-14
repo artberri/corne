@@ -51,3 +51,24 @@ The keymap is designed for macOS. The `MAC_LNX` key (Numbers layer, <kbd>Y</kbd>
 - Unicode characters are typed with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd> instead of macOS's Unicode Hex Input.
 
 The mode is saved on the keyboard, so it survives unplugging.
+
+## Left screen
+
+```
+┌───┐
+│   │
+│ N │
+│ U │  Active layer
+│ M │
+│ B │
+│ E │
+│ R │
+│   │
+├───┤
+│1X5│  Last key pressed: row X column
+├───┤
+│⌘⌥+│  Modifiers held: ⌘ ⌥ ⌃ on macOS, C A S (Ctrl, Alt, Super) on Linux,
+├───┤  a small cross when not held, HYP or MEH for Hyper and Meh
+│MAC│  Mode: MAC or LNX
+└───┘
+```
